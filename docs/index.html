@@ -667,23 +667,6 @@
       </aside>
     </div>
 
-    <details>
-      <summary data-i18n="formulaTitle">Formula coefficients</summary>
-      <pre id="formula-text">Model 1, ultrasound only:
-log10(BW) = 2.1843 + 0.01278*BPD + 0.003975*HC + 0.02156*AC + 0.04619*FL + 0.002282*days_before_delivery
-
-Model 2, clinical parameters only:
-log10(BW) = 2.0917 + 0.009061*fundal_height + 0.003115*clinical_AC - 0.000649*maternal_weight + 0.02195*GA_weeks
-
-Model 3, combined ultrasound + clinical:
-log10(BW) = 2.0933 + 0.01430*BPD + 0.004513*HC + 0.01938*AC + 0.05046*FL + 0.002246*days + 0.006354*fundal_height + 0.000061*clinical_AC + 0.000556*maternal_weight - 0.003689*GA_weeks
-
-Hadlock 1985 reference:
-log10(EFW) = 1.3596 - 0.00386*AC*FL + 0.0064*HC + 0.00061*BPD*AC + 0.0424*AC + 0.174*FL
-
-All ultrasound measurements are in cm. Clinical abdominal circumference is in cm. Maternal weight is in kg. GA_weeks is calculated as weeks + days/7. BW/EFW is returned in grams.</pre>
-    </details>
-
     <footer>
       <span data-i18n="footerText">Sichuan fetal biometry and birth weight prediction study. Model coefficients from Supplementary Table S4.</span>
     </footer>
@@ -699,34 +682,6 @@ All ultrasound measurements are in cm. Clinical abdominal circumference is in cm
       clinical: { mape: "7.32%", acc10: "74.6%" },
       combined: { mape: "5.00%", acc10: "90.6%" }
     };
-
-    const formulaEn = `Model 1, ultrasound only:
-log10(BW) = 2.1843 + 0.01278*BPD + 0.003975*HC + 0.02156*AC + 0.04619*FL + 0.002282*days_before_delivery
-
-Model 2, clinical parameters only:
-log10(BW) = 2.0917 + 0.009061*fundal_height + 0.003115*clinical_AC - 0.000649*maternal_weight + 0.02195*GA_weeks
-
-Model 3, combined ultrasound + clinical:
-log10(BW) = 2.0933 + 0.01430*BPD + 0.004513*HC + 0.01938*AC + 0.05046*FL + 0.002246*days + 0.006354*fundal_height + 0.000061*clinical_AC + 0.000556*maternal_weight - 0.003689*GA_weeks
-
-Hadlock 1985 reference:
-log10(EFW) = 1.3596 - 0.00386*AC*FL + 0.0064*HC + 0.00061*BPD*AC + 0.0424*AC + 0.174*FL
-
-All ultrasound measurements are in cm. Clinical abdominal circumference is in cm. Maternal weight is in kg. GA_weeks is calculated as weeks + days/7. BW/EFW is returned in grams.`;
-
-    const formulaZh = `模型1，超声模型：
-log10(BW) = 2.1843 + 0.01278*双顶径 + 0.003975*头围 + 0.02156*腹围 + 0.04619*股骨长 + 0.002282*超声距分娩天数
-
-模型2，产检模型：
-log10(BW) = 2.0917 + 0.009061*宫高 + 0.003115*产检腹围 - 0.000649*孕妇体重 + 0.02195*分娩孕周
-
-模型3，联合模型：
-log10(BW) = 2.0933 + 0.01430*双顶径 + 0.004513*头围 + 0.01938*腹围 + 0.05046*股骨长 + 0.002246*超声距分娩天数 + 0.006354*宫高 + 0.000061*产检腹围 + 0.000556*孕妇体重 - 0.003689*分娩孕周
-
-Hadlock 1985 参考公式：
-log10(EFW) = 1.3596 - 0.00386*腹围*股骨长 + 0.0064*头围 + 0.00061*双顶径*腹围 + 0.0424*腹围 + 0.174*股骨长
-
-超声指标单位均为 cm；产检腹围单位为 cm；孕妇体重单位为 kg；分娩孕周按“周 + 天/7”换算。BW/EFW 输出单位为 g。`;
 
     const labels = {
       zh: {
@@ -768,7 +723,6 @@ log10(EFW) = 1.3596 - 0.00386*腹围*股骨长 + 0.0064*头围 + 0.00061*双顶�
         note1: "同时具备超声和产检测量时，优先使用 Model 3 联合模型。",
         note2: "当前性能为内部验证结果；推广到其他中心前仍需外部验证。",
         note3: "本工具用于科研和临床参考，不能替代独立临床判断。",
-        formulaTitle: "公式系数",
         footerText: "四川胎儿生物测量与出生体重预测研究。模型系数来自 Supplementary Table S4。",
         approxRange: "约 ±10% 范围",
         model1: "Model 1 超声模型",
@@ -825,7 +779,6 @@ log10(EFW) = 1.3596 - 0.00386*腹围*股骨长 + 0.0064*头围 + 0.00061*双顶�
         note1: "Model 3 is the preferred calculator when both ultrasound and clinical measurements are available.",
         note2: "Predictions are internally validated only; external validation is still needed before broad clinical deployment.",
         note3: "This calculator is for research and clinical reference, not an independent diagnostic decision tool.",
-        formulaTitle: "Formula coefficients",
         footerText: "Sichuan fetal biometry and birth weight prediction study. Model coefficients from Supplementary Table S4.",
         approxRange: "Approximate ±10% range",
         model1: "Model 1 ultrasound",
@@ -859,7 +812,6 @@ log10(EFW) = 1.3596 - 0.00386*腹围*股骨长 + 0.0064*头围 + 0.00061*双顶�
         const key = node.getAttribute("data-i18n");
         node.textContent = t(key);
       });
-      document.getElementById("formula-text").textContent = lang === "zh" ? formulaZh : formulaEn;
       const resultVisible = document.getElementById("result-main").style.display === "block";
       if (resultVisible) calculate();
     }
