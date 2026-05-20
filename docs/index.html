@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sichuan EFW Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #65717f;
+      --line: #d8e0e8;
+      --panel: #ffffff;
+      --soft: #f5f7fa;
+      --accent: #0b6f63;
+      --accent-dark: #07564d;
+      --blue: #2f6fb0;
+      --amber: #9a6b10;
+      --danger: #a23b3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background: linear-gradient(180deg, #eef4f3 0%, #f7f8fa 42%, #ffffff 100%);
+      color: var(--ink);
+    }
+    main {
+      width: min(1120px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 18px 0 30px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      padding: 10px 2px 16px;
+      border-bottom: 1px solid rgba(23, 32, 42, 0.08);
+    }
+    h1 {
+      margin: 0 0 5px;
+      font-size: 24px;
+      line-height: 1.18;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .header-meta {
+      text-align: right;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .header-tools {
+      display: grid;
+      justify-items: end;
+      gap: 10px;
+    }
+    .language-toggle {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .language-toggle button {
+      min-height: 30px;
+      border: 0;
+      padding: 0 12px;
+      background: transparent;
+      color: #556271;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .language-toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(29, 43, 57, 0.06);
+    }
+    .calculator {
+      overflow: hidden;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+      background: #eef3f6;
+    }
+    .tab {
+      min-height: 46px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: #3f4c59;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .tab:last-child { border-right: 0; }
+    .tab.active {
+      background: var(--panel);
+      color: var(--accent-dark);
+      box-shadow: inset 0 -3px 0 var(--accent);
+    }
+    .form-wrap {
+      padding: 18px;
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+    .section-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    label {
+      display: block;
+      color: #4d5966;
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #cfd8e2;
+      border-radius: 6px;
+      background: #fff;
+      padding: 8px 10px;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11, 111, 99, 0.12);
+    }
+    .hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #83909e;
+      line-height: 1.35;
+    }
+    .ga-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(72px, 0.62fr);
+      gap: 8px;
+    }
+    .ga-pair .suffix {
+      display: block;
+      margin-top: 4px;
+      color: #83909e;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+    .divider {
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .primary {
+      min-height: 44px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: white;
+      font-size: 15px;
+      font-weight: 720;
+      cursor: pointer;
+      flex: 1;
+    }
+    .secondary {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 14px;
+      background: #fff;
+      color: #46535f;
+      font-size: 14px;
+      font-weight: 640;
+      cursor: pointer;
+    }
+    .notice {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #fff7e5;
+      color: #6e4c08;
+      border: 1px solid #ead59c;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .result {
+      padding: 18px;
+    }
+    .result-empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .result-main {
+      display: none;
+    }
+    .weight {
+      color: var(--accent-dark);
+      font-size: 36px;
+      line-height: 1;
+      font-weight: 780;
+      margin: 0;
+    }
+    .weight span {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .range {
+      margin: 8px 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: var(--soft);
+    }
+    .metric b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    th {
+      text-align: left;
+      color: #4c5965;
+      background: #edf3f4;
+      padding: 8px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #edf0f2;
+      vertical-align: middle;
+    }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+    .best { background: #dff2ea; color: #07564d; }
+    .good { background: #e3eefb; color: #225b92; }
+    .ref { background: #f3ead6; color: #74510c; }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #384550;
+    }
+    pre {
+      margin: 0;
+      padding: 0 12px 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 12px;
+      color: #313b45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .side {
+      display: grid;
+      gap: 14px;
+    }
+    .side-card {
+      padding: 16px;
+    }
+    .side-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+    .side-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .qr {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .qr img {
+      width: 116px;
+      height: 116px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+    }
+    .url {
+      word-break: break-all;
+      color: var(--blue);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .small-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .small-list div {
+      padding-left: 10px;
+      border-left: 3px solid #d7e5e2;
+      color: #566371;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .error {
+      display: none;
+      margin-top: 12px;
+      color: var(--danger);
+      background: #fff2f2;
+      border: 1px solid #efcaca;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    footer {
+      margin-top: 16px;
+      color: #7d8792;
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    @media (max-width: 860px) {
+      header {
+        display: block;
+      }
+      .header-meta {
+        text-align: left;
+        margin-top: 8px;
+        white-space: normal;
+      }
+      .header-tools {
+        justify-items: start;
+        margin-top: 10px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .grid, .grid.three {
+        grid-template-columns: 1fr 1fr;
+      }
+      .side {
+        grid-row: auto;
+      }
+    }
+    @media (max-width: 520px) {
+      main {
+        width: min(100vw - 18px, 1120px);
+        padding-top: 10px;
+      }
+      h1 { font-size: 20px; }
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+      .tab {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .grid, .grid.three, .metrics {
+        grid-template-columns: 1fr;
+      }
+      .actions {
+        display: grid;
+      }
+      .weight {
+        font-size: 31px;
+      }
+      .qr {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 data-i18n="title">Sichuan Fetal Weight Calculator</h1>
+        <p class="subtitle" data-i18n="subtitle">出生体重预测工具。模型来自四川低风险单胎妊娠前瞻性纵向队列。</p>
+      </div>
+      <div class="header-tools">
+        <div class="language-toggle" aria-label="Language">
+          <button type="button" id="lang-zh" class="active" onclick="setLanguage('zh')">中文</button>
+          <button type="button" id="lang-en" onclick="setLanguage('en')">English</button>
+        </div>
+        <div class="header-meta">
+          <span data-i18n="headerOutcome">Outcome: log10 birth weight, grams</span><br>
+          <span data-i18n="headerUse">For late-pregnancy use within 7 days before delivery</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel calculator" aria-label="Fetal weight calculator">
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tab-us" type="button" onclick="switchMode('us')" data-i18n="tabUs">Ultrasound</button>
+          <button class="tab" id="tab-clinical" type="button" onclick="switchMode('clinical')" data-i18n="tabClinical">Clinical</button>
+          <button class="tab" id="tab-combined" type="button" onclick="switchMode('combined')" data-i18n="tabCombined">Combined</button>
+        </div>
+        <div class="form-wrap">
+          <div id="mode-us">
+            <div class="section-title">
+              <h2 data-i18n="usTitle">Ultrasound biometry</h2>
+              <span>Model 1</span>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="us-bpd" data-i18n="bpdLabel">BPD (cm)</label>
+                <input id="us-bpd" type="number" inputmode="decimal" step="0.01" min="5" max="12" placeholder="9.20">
+              </div>
+              <div>
+                <label for="us-hc" data-i18n="hcLabel">HC (cm)</label>
+                <input id="us-hc" type="number" inputmode="decimal" step="0.01" min="20" max="40" placeholder="32.50">
+              </div>
+              <div>
+                <label for="us-ac" data-i18n="acLabel">AC (cm)</label>
+                <input id="us-ac" type="number" inputmode="decimal" step="0.01" min="18" max="42" placeholder="33.00">
+              </div>
+              <div>
+                <label for="us-fl" data-i18n="flLabel">FL (cm)</label>
+                <input id="us-fl" type="number" inputmode="decimal" step="0.01" min="3" max="9" placeholder="7.10">
+              </div>
+            </div>
+            <div class="grid three">
+              <div>
+                <label for="us-days" data-i18n="daysBefore">Days before delivery</label>
+                <input id="us-days" type="number" inputmode="numeric" step="1" min="0" max="7" value="0">
+                <div class="hint" data-i18n="daysHint">0 = delivery day; 1 = one day before delivery</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="mode-clinical" style="display:none">
+            <div class="section-title">
+              <h2 data-i18n="clinicalTitle">Clinical measurements</h2>
+              <span>Model 2</span>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="cl-fh" data-i18n="fundalHeight">Fundal height (cm)</label>
+                <input id="cl-fh" type="number" inputmode="decimal" step="0.1" min="20" max="42" placeholder="32.0">
+              </div>
+              <div>
+                <label for="cl-cac" data-i18n="clinicalAc">Clinical AC (cm)</label>
+                <input id="cl-cac" type="number" inputmode="decimal" step="0.1" min="70" max="120" placeholder="96.0">
+              </div>
+              <div>
+                <label for="cl-wt" data-i18n="maternalWeight">Maternal weight (kg)</label>
+                <input id="cl-wt" type="number" inputmode="decimal" step="0.1" min="35" max="120" placeholder="65.0">
+              </div>
+              <div>
+                <label data-i18n="deliveryGa">Delivery GA / 分娩孕周</label>
+                <div class="ga-pair">
+                  <div>
+                    <input id="cl-ga-w" type="number" inputmode="numeric" step="1" min="34" max="42" placeholder="39" aria-label="GA weeks">
+                    <span class="suffix" data-i18n="weeksSuffix">周</span>
+                  </div>
+                  <div>
+                    <input id="cl-ga-d" type="number" inputmode="numeric" step="1" min="0" max="6" placeholder="1" aria-label="GA days">
+                    <span class="suffix" data-i18n="daysSuffix">天</span>
+                  </div>
+                </div>
+                <div class="hint" data-i18n="gaHint">例如 39周1天：填 39 和 1</div>
+              </div>
+            </div>
+            <div class="notice" id="clinical-note" data-i18n="clinicalNotice">Clinical-only prediction is less accurate than the ultrasound or combined model.</div>
+          </div>
+
+          <div id="mode-combined" style="display:none">
+            <div class="section-title">
+              <h2 data-i18n="combinedTitle">Ultrasound + clinical measurements</h2>
+              <span>Model 3</span>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="co-bpd" data-i18n="bpdLabel">BPD (cm)</label>
+                <input id="co-bpd" type="number" inputmode="decimal" step="0.01" min="5" max="12" placeholder="9.20">
+              </div>
+              <div>
+                <label for="co-hc" data-i18n="hcLabel">HC (cm)</label>
+                <input id="co-hc" type="number" inputmode="decimal" step="0.01" min="20" max="40" placeholder="32.50">
+              </div>
+              <div>
+                <label for="co-ac" data-i18n="acLabel">AC (cm)</label>
+                <input id="co-ac" type="number" inputmode="decimal" step="0.01" min="18" max="42" placeholder="33.00">
+              </div>
+              <div>
+                <label for="co-fl" data-i18n="flLabel">FL (cm)</label>
+                <input id="co-fl" type="number" inputmode="decimal" step="0.01" min="3" max="9" placeholder="7.10">
+              </div>
+            </div>
+            <div class="grid">
+              <div>
+                <label for="co-days" data-i18n="daysBefore">Days before delivery</label>
+                <input id="co-days" type="number" inputmode="numeric" step="1" min="0" max="7" value="0">
+              </div>
+              <div>
+                <label for="co-fh" data-i18n="fundalHeight">Fundal height (cm)</label>
+                <input id="co-fh" type="number" inputmode="decimal" step="0.1" min="20" max="42" placeholder="32.0">
+              </div>
+              <div>
+                <label for="co-cac" data-i18n="clinicalAc">Clinical AC (cm)</label>
+                <input id="co-cac" type="number" inputmode="decimal" step="0.1" min="70" max="120" placeholder="96.0">
+              </div>
+              <div>
+                <label for="co-wt" data-i18n="maternalWeight">Maternal weight (kg)</label>
+                <input id="co-wt" type="number" inputmode="decimal" step="0.1" min="35" max="120" placeholder="65.0">
+              </div>
+            </div>
+            <div class="grid three">
+              <div>
+                <label data-i18n="deliveryGa">Delivery GA / 分娩孕周</label>
+                <div class="ga-pair">
+                  <div>
+                    <input id="co-ga-w" type="number" inputmode="numeric" step="1" min="34" max="42" placeholder="39" aria-label="GA weeks">
+                    <span class="suffix" data-i18n="weeksSuffix">周</span>
+                  </div>
+                  <div>
+                    <input id="co-ga-d" type="number" inputmode="numeric" step="1" min="0" max="6" placeholder="1" aria-label="GA days">
+                    <span class="suffix" data-i18n="daysSuffix">天</span>
+                  </div>
+                </div>
+                <div class="hint" data-i18n="gaHint">例如 39周1天：填 39 和 1</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="button" onclick="calculate()" data-i18n="calculate">Calculate EFW</button>
+            <button class="secondary" type="button" onclick="clearInputs()" data-i18n="clear">Clear</button>
+          </div>
+          <div class="error" id="error-box"></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel result" aria-live="polite">
+          <div class="result-empty" id="result-empty">
+            <span data-i18n="resultEmpty">Enter the measurements and calculate. The result will show the estimated fetal weight, the ±10% range, and available model comparisons.</span>
+          </div>
+          <div class="result-main" id="result-main">
+            <p class="weight" id="weight-value">-- g <span>(-- kg)</span></p>
+            <div class="range" id="range-value"></div>
+            <div class="metrics">
+              <div class="metric">
+                <b id="mape-value">--</b>
+                <span data-i18n="mapeMetric">Internal validation MAPE</span>
+              </div>
+              <div class="metric">
+                <b id="acc-value">--</b>
+                <span data-i18n="withinMetric">Within ±10%</span>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="modelHeader">Model</th>
+                  <th data-i18n="efwHeader">EFW</th>
+                  <th data-i18n="accuracyHeader">Accuracy</th>
+                </tr>
+              </thead>
+              <tbody id="model-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel side-card">
+          <h3 data-i18n="shareTitle">Share URL + QR</h3>
+          <p data-i18n="shareText">Use this stable GitHub Pages URL after the repository is published with Pages enabled.</p>
+          <div class="qr">
+            <img src="assets/efw-calculator-qr.png" alt="QR code for fetal weight calculator">
+            <div class="url" id="public-url">https://81420435-oss.github.io/efw-calculator/</div>
+          </div>
+        </section>
+
+        <section class="panel side-card">
+          <h3 data-i18n="notesTitle">Model Notes</h3>
+          <div class="small-list">
+            <div data-i18n="note1">Model 3 is the preferred calculator when both ultrasound and clinical measurements are available.</div>
+            <div data-i18n="note2">Predictions are internally validated only; external validation is still needed before broad clinical deployment.</div>
+            <div data-i18n="note3">This calculator is for research and clinical reference, not an independent diagnostic decision tool.</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <details>
+      <summary data-i18n="formulaTitle">Formula coefficients</summary>
+      <pre id="formula-text">Model 1, ultrasound only:
+log10(BW) = 2.1843 + 0.01278*BPD + 0.003975*HC + 0.02156*AC + 0.04619*FL + 0.002282*days_before_delivery
+
+Model 2, clinical parameters only:
+log10(BW) = 2.0917 + 0.009061*fundal_height + 0.003115*clinical_AC - 0.000649*maternal_weight + 0.02195*GA_weeks
+
+Model 3, combined ultrasound + clinical:
+log10(BW) = 2.0933 + 0.01430*BPD + 0.004513*HC + 0.01938*AC + 0.05046*FL + 0.002246*days + 0.006354*fundal_height + 0.000061*clinical_AC + 0.000556*maternal_weight - 0.003689*GA_weeks
+
+Hadlock 1985 reference:
+log10(EFW) = 1.3596 - 0.00386*AC*FL + 0.0064*HC + 0.00061*BPD*AC + 0.0424*AC + 0.174*FL
+
+All ultrasound measurements are in cm. Clinical abdominal circumference is in cm. Maternal weight is in kg. GA_weeks is calculated as weeks + days/7. BW/EFW is returned in grams.</pre>
+    </details>
+
+    <footer>
+      <span data-i18n="footerText">Sichuan fetal biometry and birth weight prediction study. Model coefficients from Supplementary Table S4.</span>
+    </footer>
+  </main>
+
+  <script>
+    const PUBLIC_URL = "https://81420435-oss.github.io/efw-calculator/";
+    let currentMode = "us";
+    let currentLang = "zh";
+
+    const performance = {
+      us: { mape: "5.29%", acc10: "86.3%" },
+      clinical: { mape: "7.32%", acc10: "74.6%" },
+      combined: { mape: "5.00%", acc10: "90.6%" }
+    };
+
+    const formulaEn = `Model 1, ultrasound only:
+log10(BW) = 2.1843 + 0.01278*BPD + 0.003975*HC + 0.02156*AC + 0.04619*FL + 0.002282*days_before_delivery
+
+Model 2, clinical parameters only:
+log10(BW) = 2.0917 + 0.009061*fundal_height + 0.003115*clinical_AC - 0.000649*maternal_weight + 0.02195*GA_weeks
+
+Model 3, combined ultrasound + clinical:
+log10(BW) = 2.0933 + 0.01430*BPD + 0.004513*HC + 0.01938*AC + 0.05046*FL + 0.002246*days + 0.006354*fundal_height + 0.000061*clinical_AC + 0.000556*maternal_weight - 0.003689*GA_weeks
+
+Hadlock 1985 reference:
+log10(EFW) = 1.3596 - 0.00386*AC*FL + 0.0064*HC + 0.00061*BPD*AC + 0.0424*AC + 0.174*FL
+
+All ultrasound measurements are in cm. Clinical abdominal circumference is in cm. Maternal weight is in kg. GA_weeks is calculated as weeks + days/7. BW/EFW is returned in grams.`;
+
+    const formulaZh = `模型1，超声模型：
+log10(BW) = 2.1843 + 0.01278*双顶径 + 0.003975*头围 + 0.02156*腹围 + 0.04619*股骨长 + 0.002282*超声距分娩天数
+
+模型2，产检模型：
+log10(BW) = 2.0917 + 0.009061*宫高 + 0.003115*产检腹围 - 0.000649*孕妇体重 + 0.02195*分娩孕周
+
+模型3，联合模型：
+log10(BW) = 2.0933 + 0.01430*双顶径 + 0.004513*头围 + 0.01938*腹围 + 0.05046*股骨长 + 0.002246*超声距分娩天数 + 0.006354*宫高 + 0.000061*产检腹围 + 0.000556*孕妇体重 - 0.003689*分娩孕周
+
+Hadlock 1985 参考公式：
+log10(EFW) = 1.3596 - 0.00386*腹围*股骨长 + 0.0064*头围 + 0.00061*双顶径*腹围 + 0.0424*腹围 + 0.174*股骨长
+
+超声指标单位均为 cm；产检腹围单位为 cm；孕妇体重单位为 kg；分娩孕周按“周 + 天/7”换算。BW/EFW 输出单位为 g。`;
+
+    const labels = {
+      zh: {
+        title: "四川胎儿体重预测计算器",
+        subtitle: "出生体重预测工具。模型来自四川低风险单胎妊娠前瞻性纵向队列。",
+        headerOutcome: "结局变量：log10 出生体重，单位 g",
+        headerUse: "适用于分娩前 7 天内的晚孕期估计",
+        tabUs: "超声",
+        tabClinical: "产检",
+        tabCombined: "联合",
+        usTitle: "超声生物测量",
+        clinicalTitle: "产检测量",
+        combinedTitle: "超声 + 产检测量",
+        bpdLabel: "双顶径 (cm)",
+        hcLabel: "头围 (cm)",
+        acLabel: "腹围 (cm)",
+        flLabel: "股骨长 (cm)",
+        daysBefore: "超声距分娩天数",
+        daysHint: "0 = 分娩当天；1 = 分娩前 1 天",
+        fundalHeight: "宫高 (cm)",
+        clinicalAc: "产检腹围 (cm)",
+        maternalWeight: "孕妇体重 (kg)",
+        deliveryGa: "分娩孕周",
+        weeksSuffix: "周",
+        daysSuffix: "天",
+        gaHint: "例如 39周1天：填 39 和 1",
+        clinicalNotice: "单纯产检模型精度低于超声模型和联合模型。",
+        calculate: "计算 EFW",
+        clear: "清空",
+        resultEmpty: "输入测量值后点击计算。结果会显示估计胎儿体重、±10% 范围和可用模型对照。",
+        mapeMetric: "内部验证 MAPE",
+        withinMetric: "±10% 准确率",
+        modelHeader: "模型",
+        efwHeader: "估计体重",
+        accuracyHeader: "精度",
+        shareTitle: "分享链接 + 二维码",
+        shareText: "GitHub Pages 发布后，可使用此稳定链接和二维码访问。",
+        notesTitle: "模型说明",
+        note1: "同时具备超声和产检测量时，优先使用 Model 3 联合模型。",
+        note2: "当前性能为内部验证结果；推广到其他中心前仍需外部验证。",
+        note3: "本工具用于科研和临床参考，不能替代独立临床判断。",
+        formulaTitle: "公式系数",
+        footerText: "四川胎儿生物测量与出生体重预测研究。模型系数来自 Supplementary Table S4。",
+        approxRange: "约 ±10% 范围",
+        model1: "Model 1 超声模型",
+        model2: "Model 2 产检模型",
+        model3: "Model 3 联合模型",
+        hadlock: "Hadlock 1985",
+        missingPrefix: "请填写",
+        gaError: "孕周天数应为 0 到 6。",
+        fieldFundal: "宫高",
+        fieldClinicalAc: "产检腹围",
+        fieldMaternalWeight: "孕妇体重",
+        fieldDeliveryGa: "分娩孕周",
+        fieldBpd: "双顶径",
+        fieldHc: "头围",
+        fieldAc: "腹围",
+        fieldFl: "股骨长"
+      },
+      en: {
+        title: "Sichuan Fetal Weight Calculator",
+        subtitle: "Birth weight prediction tool based on a Sichuan low-risk singleton pregnancy cohort.",
+        headerOutcome: "Outcome: log10 birth weight, grams",
+        headerUse: "For late-pregnancy use within 7 days before delivery",
+        tabUs: "Ultrasound",
+        tabClinical: "Clinical",
+        tabCombined: "Combined",
+        usTitle: "Ultrasound biometry",
+        clinicalTitle: "Clinical measurements",
+        combinedTitle: "Ultrasound + clinical measurements",
+        bpdLabel: "BPD (cm)",
+        hcLabel: "HC (cm)",
+        acLabel: "AC (cm)",
+        flLabel: "FL (cm)",
+        daysBefore: "Days before delivery",
+        daysHint: "0 = delivery day; 1 = one day before delivery",
+        fundalHeight: "Fundal height (cm)",
+        clinicalAc: "Clinical AC (cm)",
+        maternalWeight: "Maternal weight (kg)",
+        deliveryGa: "Delivery GA",
+        weeksSuffix: "weeks",
+        daysSuffix: "days",
+        gaHint: "Example: 39+1 weeks = enter 39 and 1",
+        clinicalNotice: "Clinical-only prediction is less accurate than the ultrasound or combined model.",
+        calculate: "Calculate EFW",
+        clear: "Clear",
+        resultEmpty: "Enter the measurements and calculate. The result will show the estimated fetal weight, the ±10% range, and available model comparisons.",
+        mapeMetric: "Internal validation MAPE",
+        withinMetric: "Within ±10%",
+        modelHeader: "Model",
+        efwHeader: "EFW",
+        accuracyHeader: "Accuracy",
+        shareTitle: "Share URL + QR",
+        shareText: "Use this stable GitHub Pages URL after the repository is published with Pages enabled.",
+        notesTitle: "Model Notes",
+        note1: "Model 3 is the preferred calculator when both ultrasound and clinical measurements are available.",
+        note2: "Predictions are internally validated only; external validation is still needed before broad clinical deployment.",
+        note3: "This calculator is for research and clinical reference, not an independent diagnostic decision tool.",
+        formulaTitle: "Formula coefficients",
+        footerText: "Sichuan fetal biometry and birth weight prediction study. Model coefficients from Supplementary Table S4.",
+        approxRange: "Approximate ±10% range",
+        model1: "Model 1 ultrasound",
+        model2: "Model 2 clinical",
+        model3: "Model 3 combined",
+        hadlock: "Hadlock 1985",
+        missingPrefix: "Please enter",
+        gaError: "GA days should be between 0 and 6.",
+        fieldFundal: "fundal height",
+        fieldClinicalAc: "clinical AC",
+        fieldMaternalWeight: "maternal weight",
+        fieldDeliveryGa: "GA at delivery",
+        fieldBpd: "BPD",
+        fieldHc: "HC",
+        fieldAc: "AC",
+        fieldFl: "FL"
+      }
+    };
+
+    function t(key) {
+      return labels[currentLang][key] || labels.en[key] || key;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = t("title");
+      document.getElementById("lang-zh").classList.toggle("active", lang === "zh");
+      document.getElementById("lang-en").classList.toggle("active", lang === "en");
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        node.textContent = t(key);
+      });
+      document.getElementById("formula-text").textContent = lang === "zh" ? formulaZh : formulaEn;
+      const resultVisible = document.getElementById("result-main").style.display === "block";
+      if (resultVisible) calculate();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      ["us", "clinical", "combined"].forEach((item) => {
+        document.getElementById(`mode-${item}`).style.display = item === mode ? "block" : "none";
+        document.getElementById(`tab-${item}`).classList.toggle("active", item === mode);
+      });
+      document.getElementById("clinical-note").style.display = mode === "clinical" ? "block" : "none";
+      hideError();
+    }
+
+    function numberValue(id) {
+      const raw = document.getElementById(id).value;
+      if (raw === "") return null;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function gaValue(prefix) {
+      const weeks = numberValue(`${prefix}-ga-w`);
+      const days = numberValue(`${prefix}-ga-d`);
+      if (weeks === null || days === null) return null;
+      if (days < 0 || days > 6) {
+        showError(t("gaError"));
+        return null;
+      }
+      return weeks + days / 7;
+    }
+
+    function requireValues(values, labels) {
+      const missing = [];
+      values.forEach((value, index) => {
+        if (value === null) missing.push(labels[index]);
+      });
+      if (missing.length > 0) {
+        showError(`${t("missingPrefix")}: ${missing.join(", ")}.`);
+        return false;
+      }
+      return true;
+    }
+
+    function gramsFromLog(logValue) {
+      return Math.round(Math.pow(10, logValue));
+    }
+
+    function model1(bpd, hc, ac, fl, days) {
+      return gramsFromLog(2.1843 + 0.01278*bpd + 0.003975*hc + 0.02156*ac + 0.04619*fl + 0.002282*days);
+    }
+
+    function model2(fh, clinicalAc, maternalWeight, gaWeeks) {
+      return gramsFromLog(2.0917 + 0.009061*fh + 0.003115*clinicalAc - 0.000649*maternalWeight + 0.02195*gaWeeks);
+    }
+
+    function model3(bpd, hc, ac, fl, days, fh, clinicalAc, maternalWeight, gaWeeks) {
+      return gramsFromLog(
+        2.0933 + 0.01430*bpd + 0.004513*hc + 0.01938*ac + 0.05046*fl + 0.002246*days +
+        0.006354*fh + 0.000061*clinicalAc + 0.000556*maternalWeight - 0.003689*gaWeeks
+      );
+    }
+
+    function hadlock1985(bpd, hc, ac, fl) {
+      return gramsFromLog(1.3596 - 0.00386*ac*fl + 0.0064*hc + 0.00061*bpd*ac + 0.0424*ac + 0.174*fl);
+    }
+
+    function formatWeight(g) {
+      return `${g.toLocaleString()} g`;
+    }
+
+    function formatRange(g) {
+      return `${Math.round(g * 0.9).toLocaleString()}-${Math.round(g * 1.1).toLocaleString()} g`;
+    }
+
+    function calculate() {
+      hideError();
+      let primary = null;
+      let rows = [];
+      let perf = performance.us;
+
+      if (currentMode === "us") {
+        const bpd = numberValue("us-bpd");
+        const hc = numberValue("us-hc");
+        const ac = numberValue("us-ac");
+        const fl = numberValue("us-fl");
+        const days = numberValue("us-days") ?? 0;
+        if (!requireValues([bpd, hc, ac, fl], [t("fieldBpd"), t("fieldHc"), t("fieldAc"), t("fieldFl")])) return;
+        const m1 = model1(bpd, hc, ac, fl, days);
+        const hk = hadlock1985(bpd, hc, ac, fl);
+        primary = m1;
+        rows = [
+          { name: t("model1"), value: m1, badge: "good", label: "MAPE 5.29%" },
+          { name: t("hadlock"), value: hk, badge: "ref", label: "MAPE 5.78%" }
+        ];
+      }
+
+      if (currentMode === "clinical") {
+        const fh = numberValue("cl-fh");
+        const clinicalAc = numberValue("cl-cac");
+        const maternalWeight = numberValue("cl-wt");
+        const gaWeeks = gaValue("cl");
+        if (!requireValues([fh, clinicalAc, maternalWeight, gaWeeks], [t("fieldFundal"), t("fieldClinicalAc"), t("fieldMaternalWeight"), t("fieldDeliveryGa")])) return;
+        primary = model2(fh, clinicalAc, maternalWeight, gaWeeks);
+        perf = performance.clinical;
+        rows = [
+          { name: t("model2"), value: primary, badge: "ref", label: "MAPE 7.32%" }
+        ];
+      }
+
+      if (currentMode === "combined") {
+        const bpd = numberValue("co-bpd");
+        const hc = numberValue("co-hc");
+        const ac = numberValue("co-ac");
+        const fl = numberValue("co-fl");
+        const days = numberValue("co-days") ?? 0;
+        const fh = numberValue("co-fh");
+        const clinicalAc = numberValue("co-cac");
+        const maternalWeight = numberValue("co-wt");
+        const gaWeeks = gaValue("co");
+        if (!requireValues([bpd, hc, ac, fl, fh, clinicalAc, maternalWeight, gaWeeks], [t("fieldBpd"), t("fieldHc"), t("fieldAc"), t("fieldFl"), t("fieldFundal"), t("fieldClinicalAc"), t("fieldMaternalWeight"), t("fieldDeliveryGa")])) return;
+        const m3 = model3(bpd, hc, ac, fl, days, fh, clinicalAc, maternalWeight, gaWeeks);
+        const m1 = model1(bpd, hc, ac, fl, days);
+        const m2 = model2(fh, clinicalAc, maternalWeight, gaWeeks);
+        const hk = hadlock1985(bpd, hc, ac, fl);
+        primary = m3;
+        perf = performance.combined;
+        rows = [
+          { name: t("model3"), value: m3, badge: "best", label: "MAPE 5.00%" },
+          { name: t("model1"), value: m1, badge: "good", label: "MAPE 5.29%" },
+          { name: t("model2"), value: m2, badge: "ref", label: "MAPE 7.32%" },
+          { name: t("hadlock"), value: hk, badge: "ref", label: "MAPE 5.78%" }
+        ];
+      }
+
+      renderResult(primary, rows, perf);
+    }
+
+    function renderResult(primary, rows, perf) {
+      document.getElementById("result-empty").style.display = "none";
+      document.getElementById("result-main").style.display = "block";
+      document.getElementById("weight-value").innerHTML = `${formatWeight(primary)} <span>(${(primary / 1000).toFixed(2)} kg)</span>`;
+      document.getElementById("range-value").textContent = `${t("approxRange")}: ${formatRange(primary)}`;
+      document.getElementById("mape-value").textContent = perf.mape;
+      document.getElementById("acc-value").textContent = perf.acc10;
+      const tbody = document.getElementById("model-rows");
+      tbody.innerHTML = "";
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row.name}</td><td>${formatWeight(row.value)}</td><td><span class="badge ${row.badge}">${row.label}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearInputs() {
+      document.querySelectorAll("input").forEach((input) => {
+        if (input.id.endsWith("days")) {
+          input.value = "0";
+        } else {
+          input.value = "";
+        }
+      });
+      document.getElementById("result-main").style.display = "none";
+      document.getElementById("result-empty").style.display = "block";
+      hideError();
+    }
+
+    function showError(message) {
+      const box = document.getElementById("error-box");
+      box.textContent = message;
+      box.style.display = "block";
+    }
+
+    function hideError() {
+      const box = document.getElementById("error-box");
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    document.getElementById("public-url").textContent = PUBLIC_URL;
+    setLanguage("zh");
+  </script>
+</body>
+</html>
