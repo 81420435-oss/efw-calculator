@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Sichuan EFW Calculator</title>
   <style>
     :root {
@@ -467,7 +470,7 @@
           <button type="button" id="lang-en" onclick="setLanguage('en')">English</button>
         </div>
         <div class="header-meta">
-          <span data-i18n="headerOutcome">Outcome: log10 birth weight, grams</span><br>
+          <span data-i18n-html="headerOutcome">Outcome: log<sup>10</sup> birth weight, grams</span><br>
           <span data-i18n="headerUse">For late-pregnancy use within 7 days before delivery</span>
         </div>
       </div>
@@ -648,15 +651,6 @@
         </section>
 
         <section class="panel side-card">
-          <h3 data-i18n="shareTitle">Share URL + QR</h3>
-          <p data-i18n="shareText">Use this stable GitHub Pages URL after the repository is published with Pages enabled.</p>
-          <div class="qr">
-            <img src="../assets/efw-calculator-qr.png" alt="QR code for fetal weight calculator">
-            <div class="url" id="public-url">https://81420435-oss.github.io/efw-calculator/?v=20260520b</div>
-          </div>
-        </section>
-
-        <section class="panel side-card">
           <h3 data-i18n="notesTitle">Model Notes</h3>
           <div class="small-list">
             <div data-i18n="note1">Model 3 is the preferred calculator when both ultrasound and clinical measurements are available.</div>
@@ -673,7 +667,6 @@
   </main>
 
   <script>
-    const PUBLIC_URL = "https://81420435-oss.github.io/efw-calculator/?v=20260520b";
     let currentMode = "us";
     let currentLang = "zh";
 
@@ -687,7 +680,7 @@
       zh: {
         title: "四川胎儿体重预测计算器",
         subtitle: "出生体重预测工具。模型来自四川低风险单胎妊娠前瞻性纵向队列。",
-        headerOutcome: "结局变量：log10 出生体重，单位 g",
+        headerOutcome: "结局变量：log<sup>10</sup> 出生体重，单位 g",
         headerUse: "适用于分娩前 7 天内的晚孕期估计",
         tabUs: "超声",
         tabClinical: "产检",
@@ -717,8 +710,6 @@
         modelHeader: "模型",
         efwHeader: "估计体重",
         accuracyHeader: "精度",
-        shareTitle: "分享链接 + 二维码",
-        shareText: "GitHub Pages 发布后，可使用此稳定链接和二维码访问。",
         notesTitle: "模型说明",
         note1: "同时具备超声和产检测量时，优先使用 Model 3 联合模型。",
         note2: "当前性能为内部验证结果；推广到其他中心前仍需外部验证。",
@@ -743,7 +734,7 @@
       en: {
         title: "Sichuan Fetal Weight Calculator",
         subtitle: "Birth weight prediction tool based on a Sichuan low-risk singleton pregnancy cohort.",
-        headerOutcome: "Outcome: log10 birth weight, grams",
+        headerOutcome: "Outcome: log<sup>10</sup> birth weight, grams",
         headerUse: "For late-pregnancy use within 7 days before delivery",
         tabUs: "Ultrasound",
         tabClinical: "Clinical",
@@ -773,8 +764,6 @@
         modelHeader: "Model",
         efwHeader: "EFW",
         accuracyHeader: "Accuracy",
-        shareTitle: "Share URL + QR",
-        shareText: "Use this stable GitHub Pages URL after the repository is published with Pages enabled.",
         notesTitle: "Model Notes",
         note1: "Model 3 is the preferred calculator when both ultrasound and clinical measurements are available.",
         note2: "Predictions are internally validated only; external validation is still needed before broad clinical deployment.",
@@ -811,6 +800,10 @@
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         const key = node.getAttribute("data-i18n");
         node.textContent = t(key);
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+        const key = node.getAttribute("data-i18n-html");
+        node.innerHTML = t(key);
       });
       const resultVisible = document.getElementById("result-main").style.display === "block";
       if (resultVisible) calculate();
@@ -991,7 +984,6 @@
       box.style.display = "none";
     }
 
-    document.getElementById("public-url").textContent = PUBLIC_URL;
     setLanguage("zh");
   </script>
 </body>
